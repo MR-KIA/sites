@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="tr" dir="ltr">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>{{ title|default:"Muhasebe Paneli" }}</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/htmx.org@1.9.12"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style> body{font-family: Vazirmatn, sans-serif} </style>
+</head>
+<body class="bg-gray-50 text-gray-800">
+  <nav class="bg-white shadow sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex items-center gap-4">
+      <span class="font-bold">Muhasebe • AccSys</span>
+      <a href="/" class="hover:text-blue-600">Gösterge Paneli</a>
+      <a href="/admin/" class="hover:text-blue-600">Yönetim</a>
+      <div class="ms-auto">{{ request.user.username }}</div>
+    </div>
+  </nav>
+  <main class="max-w-7xl mx-auto p-4">{% block content %}{% endblock %}</main>
+</body>
+</html>

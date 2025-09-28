@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Sign in" %}{% endblock %}
+
+{% block content %}
+<script src="https://unpkg.com/@lottiefiles/lottie-player@latest/dist/lottie-player.js"></script>
+<script src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+
+<style>
+.auth-bg{position:relative;background:radial-gradient(1200px 600px at -10% -10%, rgba(59,130,246,.35) 0, transparent 60%),radial-gradient(1200px 600px at 110% 110%, rgba(16,185,129,.35) 0, transparent 60%),linear-gradient(160deg,#1e293b 0,#0f172a 100%);}
+.auth-bg:after{content:"";position:absolute;inset:0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' opacity='0.06'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='0.65'/%3E%3C/filter%3E%3Crect filter='url(%23n)' width='100%25' height='100%25'/%3E%3C/svg%3E");pointer-events:none;}
+.blob{position:absolute;filter:blur(30px);opacity:.55;mix-blend-mode:screen;}
+.blob.bl1{width:260px;height:260px;background:#60a5fa;top:10%;left:5%;animation:float1 10s ease-in-out infinite;}
+.blob.bl2{width:180px;height:180px;background:#34d399;bottom:8%;right:8%;animation:float2 12s ease-in-out infinite;}
+@keyframes float1{0%,100%{transform:translateY(0)}50%{transform:translateY(25px)}}
+@keyframes float2{0%,100%{transform:translateY(0)}50%{transform:translateY(-25px)}}
+.card-3d{transform-style:preserve-3d;transition:transform .2s ease-out;}
+.tilt:hover .card-3d{transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));}
+.btn-glow{box-shadow:0 10px 30px rgba(16,185,129,.35);}
+.btn-glow:hover{box-shadow:0 14px 40px rgba(16,185,129,.55);transform:translateY(-1px);}
+</style>
+
+<div class="auth-bg min-h-[88vh] grid place-items-center overflow-hidden">
+  <div class="blob bl1 rounded-full"></div>
+  <div class="blob bl2 rounded-full"></div>
+
+  <div class="relative w-full max-w-6xl px-4">
+    <div class="grid md:grid-cols-2 gap-6 items-center tilt">
+      <div class="hidden md:block">
+        <div class="card-3d rounded-3xl p-6 bg-white/5 backdrop-blur-xl border border-white/10">
+          <div class="flex items-center gap-4">
+            <lottie-player src="https://assets3.lottiefiles.com/packages/lf20_u4yrau.json" background="transparent" speed="1" loop autoplay style="width:170px;height:170px"></lottie-player>
+            <div>
+              <h2 class="text-white text-2xl font-extrabold mb-2">AccSys • {% trans "Accounting" %}</h2>
+              <p class="text-slate-200/80">{% trans "Securely sign in to your account." %}</p>
+            </div>
+          </div>
+          <div class="mt-4 grid grid-cols-3 gap-3 text-xs text-slate-200/80">
+            <div class="bg-white/10 rounded-xl px-3 py-2">{% trans "Multi-unit products" %}</div>
+            <div class="bg-white/10 rounded-xl px-3 py-2">{% trans "Invoices & Payments" %}</div>
+            <div class="bg-white/10 rounded-xl px-3 py-2">{% trans "Reports" %}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-3d rounded-3xl bg-white/90 backdrop-blur-xl border border-white shadow-2xl p-6 md:p-8">
+        <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight text-slate-800">{% trans "Sign in" %}</h1>
+        <p class="text-slate-500 mt-1 mb-5">{% trans "Enter your credentials to continue." %}</p>
+
+        <form method="post" x-data="{ show:false }" class="space-y-4">
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{{ next }}"/>
+
+          {% if form.non_field_errors %}
+            <div class="rounded-xl bg-red-50 text-red-600 text-sm px-3 py-2">
+              {{ form.non_field_errors }}
+            </div>
+          {% endif %}
+
+          <div>
+            <label class="block text-sm text-slate-600 mb-1">{% trans "Username" %}</label>
+            <div class="relative">
+              <input name="username" autocomplete="username" required class="w-full rounded-xl border border-slate-300 px-3 py-2.5 pr-9 focus:ring-2 focus:ring-blue-500 focus:border-blue-500" placeholder="{% trans 'your_username' %}">
+              <svg class="w-5 h-5 absolute right-3 top-1/2 -translate-y-1/2 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.5 20.25a8.25 8.25 0 1115 0V21H4.5v-.75z"/></svg>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-sm text-slate-600 mb-1">{% trans "Password" %}</label>
+            <div class="relative">
+              <input :type="show ? 'text' : 'password'" name="password" autocomplete="current-password" required class="w-full rounded-xl border border-slate-300 px-3 py-2.5 pr-9 focus:ring-2 focus:ring-blue-500 focus:border-blue-500" placeholder="••••••••">
+              <button type="button" @click="show = !show" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600" aria-label="{% trans 'Show password' %}">
+                <svg x-show="!show" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" d="M2.036 12.322C3.423 7.51 7.36 4 12 4c4.638 0 8.575 3.507 9.962 8.318a.734.734 0 010 .365C20.575 17.99 16.638 21.5 12 21.5c-4.64 0-8.577-3.507-9.964-8.318a.734.734 0 010-.36z"/><circle cx="12" cy="12.5" r="3.5" stroke-width="1.7"/></svg>
+                <svg x-show="show" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" d="M3 3l18 18M10.58 10.58A3.5 3.5 0 0012 16a3.5 3.5 0 003.5-3.5c0-.38-.06-.74-.18-1.08M9.88 5.02A9.73 9.73 0 0112 4c4.64 0 8.58 3.51 9.96 8.32a.73.73 0 010 .36c-.62 2.15-1.99 3.98-3.74 5.23M6.2 7.27C4.3 8.55 2.87 10.32 2.04 12.32" /></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between text-sm">
+            <label class="inline-flex items-center gap-2 text-slate-600">
+              <input type="checkbox" name="remember" class="rounded border-slate-300">
+              {% trans "Remember me" %}
+            </label>
+            <a href="{% url 'password_reset' %}" class="text-blue-600 hover:underline">{% trans "Forgot your password?" %}</a>
+          </div>
+
+          <button class="w-full btn-glow py-3 rounded-xl bg-emerald-500 text-white font-semibold transition transform">
+            {% trans "Sign in" %}
+          </button>
+
+          <div class="text-center text-xs text-slate-500 mt-2">
+            <a href="/admin/login/" class="hover:underline">{% trans "Admin login" %}</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const tilt = document.querySelector('.tilt');
+if (tilt){
+  tilt.addEventListener('mousemove', (e)=>{
+    const card = tilt.querySelector('.card-3d');
+    const r = tilt.getBoundingClientRect();
+    const x = e.clientX - r.left, y = e.clientY - r.top;
+    const rx = ((y - r.height/2)/(r.height/2)) * -4;
+    const ry = ((x - r.width/2)/(r.width/2)) * 6;
+    card.style.setProperty('--rx', rx+'deg');
+    card.style.setProperty('--ry', ry+'deg');
+  });
+  tilt.addEventListener('mouseleave', ()=>{
+    const card = tilt.querySelector('.card-3d');
+    card.style.setProperty('--rx','0deg');
+    card.style.setProperty('--ry','0deg');
+  });
+}
+</script>
+{% endblock %}
